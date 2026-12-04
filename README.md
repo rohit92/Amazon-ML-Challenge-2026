@@ -9,6 +9,7 @@ I designed and implemented the whole system end to end: data analysis, both pipe
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.10-EE4C2C?logo=pytorch&logoColor=white)
 ![Transformers](https://img.shields.io/badge/HF%20Transformers-4.51-FFD21E)
 ![Final score](https://img.shields.io/badge/final%20macro%20F0.5-0.987026-2ea44f)
+![Final rank](https://img.shields.io/badge/final%20rank-356-2ea44f)
 
 Link every business in a reference list (Source 1) to all of its noisy copies in two vendor feeds (Source 2 and Source 3), across the US, India and an unlabeled third country (France), without linking look-alike decoys.
 
@@ -16,7 +17,7 @@ Link every business in a reference list (Source 1) to all of its noisy copies in
 |---|---|
 | **Final leaderboard score** | **0.987026** macro F0.5 |
 | **Starting score** | 0.954 (blocking + LightGBM) |
-| **Leaderboard rank** | 248 at 0.985356 (snapshot on 27 Sep 2026, ~14:00 IST, before the last four improvements) |
+| **Final leaderboard rank** | **356** |
 | **Test scale** | 1.73M S1 entities, 9.97M S2+S3 records, 17.3 × 10¹² possible pairs |
 | **Pairs scored** | 25.1 per S1 (43.5M on test), with ~99.7% of true links kept |
 | **Models** | LightGBM, fine-tuned `multilingual-e5-small` cross-encoders (118M); all MIT / Apache-2.0, run offline |
