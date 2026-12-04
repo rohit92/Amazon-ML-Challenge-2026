@@ -1,4 +1,4 @@
-# ML Challenge 2026: Business Entity Resolution Solution Template
+# ML Challenge 2026: Business Entity Resolution, Solution Documentation
 
 **Team Name:** Octave  
 **Author:** Rohit Raj (IIIT Allahabad)  
@@ -247,7 +247,7 @@ Every change was validated on held-out S1 entities where labels exist, or on lab
 `code/business_entity_resolution/`:
 - `src/run_pipeline.py`: end-to-end entry point for pipeline A and the final ensemble; the stages are listed in its docstring.
 - `src/` also holds each stage: `learn_translit.py`, `preprocess.py`, `blocking.py`, `train.py`, `predict.py`, `train_ce.py`, `score_ce.py`, `stage2.py`, `compare_ensemble.py`, `ensemble.py`, `france_pseudo.py`, `merge_by_country.py`, `brand_rule.py`.
-- `src/pipeline_b/`: pipeline B (its own README and `run_all.sh`).
+- Pipeline B (its own README and `run_all.sh`) ships in the v1.0 release package, under `src/pipeline_b/`.
 - `src/experiments/`: earlier experiments, not part of the final pipeline.
 
 `README.md` lists the exact commands in order.
