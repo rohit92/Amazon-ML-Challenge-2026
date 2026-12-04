@@ -1,13 +1,13 @@
 # ML Challenge 2026: Business Entity Resolution, Solution Documentation
 
 **Team Name:** Octave  
-**Author:** Rohit Raj (IIIT Allahabad)  
+**Built by:** Rohit Raj (IIIT Allahabad), designed and implemented end to end  
 **Submission Date:** 27 September 2026
 
 ---
 
 ## 1. Executive Summary
-We link every Source-1 (S1) business to its Source-2/3 records with two independently built pipelines and average their probabilities.
+I link every Source-1 (S1) business to its Source-2/3 records with two pipelines that use different blocking and different models, and average their probabilities.
 
 **Each pipeline has four parts:**
 1. High-recall blocking.
@@ -21,7 +21,7 @@ A decision rule tuned for macro F0.5 then assigns every S2/S3 record to at most 
 - It has ~40% look-alike distractors instead of 26%.
 - It has a third country, France, with no labels.
 
-**Our answers to those differences:**
+**My answers to those differences:**
 - Distractor-aware weighting and features (house-number distance, word-swap likelihoods).
 - A learned transliteration dictionary for Indic scripts.
 - Label-free self-training and co-training of the cross-encoders on French test pairs.
@@ -69,11 +69,11 @@ EDA on 2.21M S1 and 10.3M S2+S3 training records, and on the unlabeled test set 
   Distractors are always built from a real name, so for these records the only question is *which* S1 owns them.
 
 **Train/test shift**
-- **The main finding.** Test has 5.8 S2/S3 records per S1 against 4.7 in train, while the number of true copies per S1 stays ~3.46. We estimate this from the count of address-less records, which are almost all true copies. So ~40% of test records are distractors, against 26% in train.
-- **France.** Present only in test (15% of S1), with no labels. Its copies use department names instead of region names (Nord vs Hauts-de-France) and French distractor markers (Participations, Holding, Distribution, International, Groupe, Développement). Our label-free checks showed France was under-linked:
+- **The main finding.** Test has 5.8 S2/S3 records per S1 against 4.7 in train, while the number of true copies per S1 stays ~3.46. I estimate this from the count of address-less records, which are almost all true copies. So ~40% of test records are distractors, against 26% in train.
+- **France.** Present only in test (15% of S1), with no labels. Its copies use department names instead of region names (Nord vs Hauts-de-France) and French distractor markers (Participations, Holding, Distribution, International, Groupe, Développement). My label-free checks showed France was under-linked:
   - 3.26 links per S1, against 3.39 in US/India
   - only 48% of French acronym records linked, against 97–98% in US/India
-- **Label-free leaderboard proxy.** On validation and test, leaderboard loss ≈ 0.29 × the mean per-S1 uncertainty Σp(1−p). We used it to rank runs without spending submissions.
+- **Label-free leaderboard proxy.** On validation and test, leaderboard loss ≈ 0.29 × the mean per-S1 uncertainty Σp(1−p). I used it to rank runs without spending submissions.
 
 ### 2.2 Solution Strategy
 **Approach Type:** Blocking + two-stage LightGBM + cross-encoders, two independent pipelines ensembled at probability level, with collective (per-S1 and per-record) second-stage features.  
@@ -165,8 +165,8 @@ EDA on 2.21M S1 and 10.3M S2+S3 training records, and on the unlabeled test set 
 - Because a match never crosses countries, the final file takes US/India rows from the record-side ensemble and France rows from the France-adapted ensemble.
 
 **France: label-free adaptation.** Only the provided test inputs are used; no test labels exist.
-1. **Self-training (2 rounds).** Pseudo-labels on French test pairs where both pipelines agree (p ≥ 0.97 → positive, p ≤ 0.03 → negative). We added 150k **S1–S1 look-alike pairs as certain negatives**: S1 is deduplicated, so two S1 records are never the same business. Both cross-encoders are fine-tuned on these and French pairs are re-scored.
-2. **Co-training.** We added pairs where pipeline B is sure and pipeline A is not (0.1 < p < 0.9). A positive must be the record's best S1 under B and not contradicted by pipeline A. Agreement-only pseudo-labels teach little that the model does not already know. Adopted: leaderboard 0.985773 → 0.985961.
+1. **Self-training (2 rounds).** Pseudo-labels on French test pairs where both pipelines agree (p ≥ 0.97 → positive, p ≤ 0.03 → negative). I added 150k **S1–S1 look-alike pairs as certain negatives**: S1 is deduplicated, so two S1 records are never the same business. Both cross-encoders are fine-tuned on these and French pairs are re-scored.
+2. **Co-training.** I added pairs where pipeline B is sure and pipeline A is not (0.1 < p < 0.9). A positive must be the record's best S1 under B and not contradicted by pipeline A. Agreement-only pseudo-labels teach little that the model does not already know. Adopted: leaderboard 0.985773 → 0.985961.
 3. **Name-less record rule** (house-number-first address match):
    - **Records:** acronym or brand-name records of any country.
    - **Candidates:** only S1 candidates with the same first house number.
@@ -247,7 +247,7 @@ Every change was validated on held-out S1 entities where labels exist, or on lab
 `code/business_entity_resolution/`:
 - `src/run_pipeline.py`: end-to-end entry point for pipeline A and the final ensemble; the stages are listed in its docstring.
 - `src/` also holds each stage: `learn_translit.py`, `preprocess.py`, `blocking.py`, `train.py`, `predict.py`, `train_ce.py`, `score_ce.py`, `stage2.py`, `compare_ensemble.py`, `ensemble.py`, `france_pseudo.py`, `merge_by_country.py`, `brand_rule.py`.
-- Pipeline B (its own README and `run_all.sh`) ships in the v1.0 release package, under `src/pipeline_b/`.
+- `src/pipeline_b/`: pipeline B (its own README and `run_all.sh`).
 - `src/experiments/`: earlier experiments, not part of the final pipeline.
 
 `README.md` lists the exact commands in order.

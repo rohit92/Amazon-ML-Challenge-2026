@@ -8,7 +8,7 @@ This code links every Source-1 business record to its matching Source-2 / Source
 3. Two fine-tuned multilingual cross-encoders.
 4. A second-stage LightGBM over each S1's candidate list and each record's competing S1s.
 
-**Final output:** pipeline A is ensembled at probability level with **pipeline B** (code in the v1.0 release package, `src/pipeline_b/`), then adapted to the unlabeled country (France) with label-free self-training and co-training.
+**Final output:** pipeline A is ensembled at probability level with **pipeline B** (`src/pipeline_b/`), then adapted to the unlabeled country (France) with label-free self-training and co-training.
 
 - **Data:** only the provided TSV files. The code makes no external lookups.
 - **Pretrained models:** `intfloat/multilingual-e5-small` (MIT, 118M parameters) for pipeline A, and MiniLM models (Apache-2.0) for pipeline B. They are loaded from the local Hugging Face cache.
@@ -179,5 +179,5 @@ python3 utils/validate_submission.py --matching ../output/matching_results.tsv \
 | `run_pipeline.py` | End-to-end runner |
 | `empty_check.py` | Address-less record helpers (used by `brand_rule.py`) |
 | `test_proxy.py`, `error_analysis.py`, `country_check.py`, `marker_check.py`, `pipe_compare.py`, `compare_outputs.py`, `diff_outputs.py` | Diagnostics used for the analysis in the documentation (not needed to reproduce) |
-| `pipeline_b/` | Pipeline B: in the v1.0 release package (its own README, `run_all.sh` and `src/`) |
+| `pipeline_b/` | Pipeline B: its own README, `run_all.sh` and `src/` |
 | `experiments/` | Earlier experiments and older pipeline versions, not part of the final pipeline. Kept for transparency and meant to be run from `src/`: Qwen3 pair reranker (`llm_rerank.py`, `train_llm.py`), stacking, third cross-encoder, twin features, France variants, v3–v9 run scripts, extra error-analysis helpers |

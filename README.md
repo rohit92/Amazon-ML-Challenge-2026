@@ -1,6 +1,8 @@
 # Business Entity Resolution at 10M-record scale
 
-**Amazon ML Challenge 2026** · Team **Octave** · Author: **Rohit Raj** (IIIT Allahabad)
+**Amazon ML Challenge 2026** · Team **Octave** · Built by **Rohit Raj** (IIIT Allahabad)
+
+I designed and implemented the whole system end to end: data analysis, both pipelines, the cross-encoders, the ensemble, the France adaptation and the final decision rule.
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![LightGBM](https://img.shields.io/badge/LightGBM-4.7-2c8ebb)
@@ -24,7 +26,7 @@ Link every business in a reference list (Source 1) to all of its noisy copies in
 ## Contents
 
 1. [The problem](#1-the-problem)
-2. [What the data told us](#2-what-the-data-told-us)
+2. [What the data showed](#2-what-the-data-showed)
 3. [Architecture](#3-architecture)
 4. [Code walkthrough: what each block does and why](#4-code-walkthrough-what-each-block-does-and-why)
 5. [Results](#5-results)
@@ -53,7 +55,7 @@ The noise is heavy:
 
 ---
 
-## 2. What the data told us
+## 2. What the data showed
 
 Exploratory analysis on 2.21M S1 and 10.3M S2+S3 training records, and on the unlabeled test set, gave five facts that shaped the whole design.
 
@@ -61,7 +63,7 @@ Exploratory analysis on 2.21M S1 and 10.3M S2+S3 training records, and on the un
 0 of 7.64M training links attach a record to two S1s, and an S1 has 3.46 links on average. So the final decision assigns each S2/S3 record to at most one S1, and all retrieval runs inside one country.
 
 **2. The test set has far more decoys than the training set.**
-Test has 5.8 S2/S3 records per S1 against 4.7 in train, while the number of true copies per S1 stays ~3.46. We measured this from address-less records, which are almost always true copies. So **~40% of test records are distractors, against 26% in train**. A model tuned on train would link too many decoys.
+Test has 5.8 S2/S3 records per S1 against 4.7 in train, while the number of true copies per S1 stays ~3.46. I measured this from address-less records, which are almost always true copies. So **~40% of test records are distractors, against 26% in train**. A model tuned on train would link too many decoys.
 
 **3. Decoys have a recognizable anatomy.** A distractor is built from a real S1 name by:
 - adding a marker word ("Holdings": only 13% of such records are true copies; "Group", "Infratech", "Overseas" ~0%)
@@ -83,7 +85,7 @@ Decoys are always built from a real name, so for these records the only question
 
 **5. France appears only in test, with no labels.** It is 15% of test S1. French copies use department names instead of region names (Nord vs Hauts-de-France) and French marker words (Participations, Holding, Groupe, Développement). Label-free checks showed France was under-linked: 3.26 links per S1 against 3.39 in US/India, and only 48% of French acronym records linked against 97–98% elsewhere.
 
-A sixth finding became our main tool for choosing between runs without spending submissions: **leaderboard loss ≈ 0.29 × the mean per-S1 uncertainty Σ p(1−p)** (`src/test_proxy.py`). It predicted every later leaderboard move.
+A sixth finding became my main tool for choosing between runs without spending submissions: **leaderboard loss ≈ 0.29 × the mean per-S1 uncertainty Σ p(1−p)** (`src/test_proxy.py`). It predicted every later leaderboard move.
 
 ---
 
@@ -114,7 +116,12 @@ The design has three ideas:
 2. **Judge a pair in context.** A single pair rarely decides a match. Stage 2 looks at the S1's whole candidate list and at every S1 competing for the same record.
 3. **Train for the test set, not the training set.** Distractor weighting, decoy-aware features and label-free adaptation for France all come from measuring how test differs from train.
 
-This repository holds pipeline A, the ensemble, the France adaptation and the final decision. The final submission ensembles it with a second, independently built pipeline (B: bi-encoder blocking, MiniLM-L12 and `bge-reranker-base` cross-encoders, its own stage 2). B's code ships inside the [v1.0 release package](https://github.com/rohit92/Amazon-ML-Challenge-2026/releases/tag/v1.0).
+I built two pipelines with different blocking and different models so that their errors differ, then averaged them:
+
+- **Pipeline A** (`src/`): TF-IDF blocking, ~70 hand-made features, two `multilingual-e5-small` cross-encoders, candidate-list stage 2.
+- **Pipeline B** (`src/pipeline_b/`): a fine-tuned MiniLM-L6 bi-encoder with GPU kNN blocking (24.6 candidates per S1, 99.5% pair recall), a MiniLM-L12 cross-encoder, a `bge-reranker-base` cross-encoder fine-tuned on 11.75M pairs, and its own stage 2 with cluster features.
+
+The ensemble alone moved the leaderboard from 0.975 to 0.983756, more than any single-model change after the first cross-encoder.
 
 ---
 
@@ -290,7 +297,7 @@ A vectorized macro-F0.5 scorer runs ~1,200 rule evaluations in about 2 minutes. 
 ### 4.8 France: adapting to a country with no labels (`france_pseudo.py`)
 
 1. **Self-training (2 rounds).** Pseudo-labels on French test pairs where both pipelines agree (`p ≥ 0.97` positive, `p ≤ 0.03` negative). Plus 150k **S1–S1 look-alike pairs as certain negatives**: S1 is deduplicated, so two S1 records are never the same business. That is free, correct negative data in the new country.
-2. **Co-training.** Agreement pairs teach a model little it does not know. So we add pairs where pipeline B is sure and pipeline A is not:
+2. **Co-training.** Agreement pairs teach a model little it does not know. So I add pairs where pipeline B is sure and pipeline A is not:
 
    ```python
    unsure = in_country & (q > 0.1) & (q < 0.9)
@@ -399,6 +406,7 @@ Oracle fixes on held-out US/India S1 (remaining loss 0.0106):
 │       ├── france_pseudo.py    self-training and co-training labels
 │       ├── merge_by_country.py, brand_rule.py   final assembly and name-less rule
 │       ├── test_proxy.py, error_analysis.py, ...   diagnostics
+│       ├── pipeline_b/         pipeline B: bi-encoder blocking, MiniLM-L12 + bge-reranker cross-encoders, stage 2
 │       └── experiments/        earlier versions and ideas that did not make the final cut
 └── docs/
     ├── Documentation.md        full methodology write-up
@@ -406,7 +414,7 @@ Oracle fixes on held-out US/India S1 (remaining loss 0.0106):
     └── images/
 ```
 
-The [v1.0 release](https://github.com/rohit92/Amazon-ML-Challenge-2026/releases/tag/v1.0) holds the submitted package: code for both pipelines plus `matching_results.tsv` and `candidate_pairs.tsv`.
+The [v1.0 release](https://github.com/rohit92/Amazon-ML-Challenge-2026/releases/tag/v1.0) holds the exact submitted package, including the output files `matching_results.tsv` and `candidate_pairs.tsv`.
 
 ---
 
@@ -419,6 +427,8 @@ pip install -r requirements.txt
 ```
 
 Tested on Ubuntu, Python 3.13, 48 CPU cores, 125 GB RAM and one Quadro RTX 6000 (24 GB). Only the cross-encoder stages need a GPU.
+
+Pipeline B has its own environment (Python 3.10, 4× RTX 3090): see [`src/pipeline_b/README.md`](code/business_entity_resolution/src/pipeline_b/README.md) and `run_all.sh`.
 
 The challenge data is not included (it belongs to the organisers). Put it at `<project>/student_resource/dataset/{train,test}` or set `ER_DATA_DIR`. Then:
 

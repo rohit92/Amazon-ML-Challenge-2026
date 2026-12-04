@@ -5,13 +5,13 @@ Final leaderboard macro F0.5: 0.987026 | Candidate set: 25.1 pairs per S1
 ==================================================
 1. METHODOLOGY USED
 ==================================================
-We built two independent pipelines (A and B) and averaged their probabilities. Each pipeline: name/address normalization -> high-recall blocking inside each country -> stage-1 LightGBM pair model -> fine-tuned multilingual cross-encoders -> stage-2 LightGBM over each S1's whole candidate list and each record's competing S1s. The ensemble (w = 0.6 for US/India) is followed by exclusive assignment (each S2/S3 record goes to at most one S1) and a threshold + t_min decision rule tuned for macro F0.5 on 14,979 S1 held out in both pipelines.
+I built two independent pipelines (A and B) and averaged their probabilities. Each pipeline: name/address normalization -> high-recall blocking inside each country -> stage-1 LightGBM pair model -> fine-tuned multilingual cross-encoders -> stage-2 LightGBM over each S1's whole candidate list and each record's competing S1s. The ensemble (w = 0.6 for US/India) is followed by exclusive assignment (each S2/S3 record goes to at most one S1) and a threshold + t_min decision rule tuned for macro F0.5 on 14,979 S1 held out in both pipelines.
 
 Key EDA findings that drove the design:
 - Each S2/S3 record has at most one owner; links never cross countries; an S1 has 3.46 links on average.
-- The test set has ~40% look-alike distractors vs 26% in train (5.8 vs 4.7 records per S1). Distractors are an S1 name + marker word (Holdings, Group, ...) on the same street with a shifted house number, or one swapped business word. We trained and tuned with distractor-weighted false positives (weight 1.9 = test/train distractor odds).
+- The test set has ~40% look-alike distractors vs 26% in train (5.8 vs 4.7 records per S1). Distractors are an S1 name + marker word (Holdings, Group, ...) on the same street with a shifted house number, or one swapped business word. I trained and tuned with distractor-weighted false positives (weight 1.9 = test/train distractor odds).
 - Address-less, acronym and invented-brand records are 96-99% true copies.
-- France appears only in test, with no labels: we adapted with label-free self-training (agreement pseudo-labels + S1-S1 look-alike pairs as certain negatives), co-training, and a precision-gated address rule for name-less records.
+- France appears only in test, with no labels: I adapted with label-free self-training (agreement pseudo-labels + S1-S1 look-alike pairs as certain negatives), co-training, and a precision-gated address rule for name-less records.
 All splits are by S1 entity; a label-free uncertainty proxy (sum of p(1-p) per S1) was used to rank runs before submitting.
 Leaderboard progression: 0.954 -> 0.975 (cross-encoder) -> 0.9838 (two-pipeline ensemble) -> 0.9854 (France self-training) -> 0.9860 (co-training) -> 0.98696 (stronger pipeline B) -> 0.987026 (France ensemble weight).
 
