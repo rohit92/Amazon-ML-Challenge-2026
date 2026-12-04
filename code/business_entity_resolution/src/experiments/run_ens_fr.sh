@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 ROOT="$(cd ../../.. && pwd)"
 export ER_WORK_DIR="$ROOT/cache_v8" ER_REL_FAMILY=1 ER_CE_SUFFIXES=",_v2" ER_S2_SUPPORT=1
 LOG="$ROOT/logs"
-THEIRS="$ROOT/teammate_files/v4_test_final.tsv.gz"
+THEIRS="$ROOT/pipeline_b_exports/v4_test_final.tsv.gz"
 if [ -f "$ROOT/.venv/bin/activate" ]; then source "$ROOT/.venv/bin/activate"; fi
 
 python france_pseudo.py --country France --n 150000 --other "$THEIRS" --other-col p_final > "$LOG/ens_fr.log" 2>&1

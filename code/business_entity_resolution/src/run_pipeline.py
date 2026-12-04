@@ -44,7 +44,7 @@ candidates), ~25 per S1 in candidate_pairs.tsv.
 Usage (from this src/ folder):
   python run_pipeline.py --b-val B_VAL.tsv.gz --b-test B_TEST.tsv.gz --b-test-fr B_FR_TEST.tsv.gz \
                          [--b-test-fr-final B_FR_FINAL_TEST.tsv.gz] [--cotrain] [--from-stage N] [--to-stage N]
-  Final submission (pipeline B exports in ../../../teammate_files):
+  Final submission (pipeline B exports in ../../../pipeline_b_exports):
   python run_pipeline.py --b-val v6_val_final.tsv.gz --b-test v4_test_final.tsv.gz \
                          --b-test-fr v4fr_test_final.tsv.gz --b-test-fr-final v6_test_final.tsv.gz --cotrain
     (the France self-training rounds used B's v4 / v4fr exports; the final ensemble uses B's v6)

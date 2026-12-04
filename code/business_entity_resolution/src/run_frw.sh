@@ -16,7 +16,7 @@ TAG="frw${W/./}"
 if [ -n "$THR" ]; then TAG="${TAG}t${THR/./}"; fi
 if [ -n "$TMIN" ]; then TAG="${TAG}m${TMIN/./}"; fi
 LOG="$ROOT/logs/$TAG.log"
-B_TEST="${B_TEST:-$ROOT/teammate_files/last_files/v6_test_final.tsv.gz}"
+B_TEST="${B_TEST:-$ROOT/pipeline_b_exports/last_files/v6_test_final.tsv.gz}"
 if [ -f "$ROOT/.venv/bin/activate" ]; then source "$ROOT/.venv/bin/activate"; fi
 
 python - "$W" "$TAG" "$THR" "$TMIN" > "$LOG" 2>&1 <<'EOF'

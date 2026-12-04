@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd ../../.. && pwd)"
 export ER_WORK_DIR="${ER_WORK_DIR:-$ROOT/cache_v8}" ER_REL_FAMILY=1 ER_S2_SUPPORT=1
-B_TEST="${1:-$ROOT/teammate_files/v4fr_test_final.tsv.gz}"
+B_TEST="${1:-$ROOT/pipeline_b_exports/v4fr_test_final.tsv.gz}"
 B_VAL="${2:-}"
 # B_FR (env): a separate pipeline-B export for France, e.g. B's France-adapted v4fr when the new
 # model was not adapted to France. The France ensemble then keeps the decision tuned with that export.

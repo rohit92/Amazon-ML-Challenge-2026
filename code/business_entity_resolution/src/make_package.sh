@@ -4,8 +4,8 @@
 #   ├── output/{matching_results.tsv, candidate_pairs.tsv}      (from the chosen run's output folder)
 #   ├── code/business_entity_resolution/{src/ (incl. src/pipeline_b/, src/experiments/), README.md, requirements.txt}
 #   └── Documentation_template.md
-# Usage: ./make_package.sh TEAM_NAME OUTPUT_FOLDER [TEAMMATE_CODE_ZIP]
-#   e.g. ./make_package.sh Octave output teammate_files/ber_src_final.zip
+# Usage: ./make_package.sh TEAM_NAME OUTPUT_FOLDER [PIPELINE_B_CODE_ZIP]
+#   e.g. ./make_package.sh Octave output pipeline_b_exports/ber_src_final.zip
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd ../../.. && pwd)"

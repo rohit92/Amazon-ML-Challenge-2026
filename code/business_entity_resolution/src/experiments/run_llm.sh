@@ -9,8 +9,8 @@ cd "$(dirname "$0")"
 ROOT="$(cd ../../.. && pwd)"
 export ER_WORK_DIR="$ROOT/cache_v8" ER_REL_FAMILY=1 ER_CE_SUFFIXES=",_v2" ER_S2_SUPPORT=1
 LOG="$ROOT/logs/llm.log"
-B_VAL="$ROOT/teammate_files/v4_val_final.tsv.gz"
-B_TEST="${1:-$ROOT/teammate_files/v4fr_test_final.tsv.gz}"
+B_VAL="$ROOT/pipeline_b_exports/v4_val_final.tsv.gz"
+B_TEST="${1:-$ROOT/pipeline_b_exports/v4fr_test_final.tsv.gz}"
 if [ -f "$ROOT/.venv/bin/activate" ]; then source "$ROOT/.venv/bin/activate"; fi
 
 validate() {   # $1 = output folder (in ROOT), $2 = name under submissions/

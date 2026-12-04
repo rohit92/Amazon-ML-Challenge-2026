@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 ROOT="$(cd ../../.. && pwd)"
 export ER_WORK_DIR="$ROOT/cache_v8" ER_REL_FAMILY=1 ER_S2_SUPPORT=1
 LOG="$ROOT/logs/prune_check.log"
-B_TEST="$ROOT/teammate_files/v4fr_test_final.tsv.gz"
+B_TEST="$ROOT/pipeline_b_exports/v4fr_test_final.tsv.gz"
 if [ -f "$ROOT/.venv/bin/activate" ]; then source "$ROOT/.venv/bin/activate"; fi
 
 python ensemble.py "$B_TEST" --decision ensemble_decision_ts.json --ours-probs test_probs_stage2_ts_r2.npy \

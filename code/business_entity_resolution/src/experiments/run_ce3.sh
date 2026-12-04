@@ -12,8 +12,8 @@ cd "$(dirname "$0")"
 ROOT="$(cd ../../.. && pwd)"
 export ER_WORK_DIR="$ROOT/cache_v8" ER_REL_FAMILY=1 ER_S2_SUPPORT=1
 LOG="$ROOT/logs/ce3.log"
-B_VAL="$ROOT/teammate_files/v4_val_final.tsv.gz"
-B_TEST="${1:-$ROOT/teammate_files/v4fr_test_final.tsv.gz}"
+B_VAL="$ROOT/pipeline_b_exports/v4_val_final.tsv.gz"
+B_TEST="${1:-$ROOT/pipeline_b_exports/v4fr_test_final.tsv.gz}"
 if [ -f "$ROOT/.venv/bin/activate" ]; then source "$ROOT/.venv/bin/activate"; fi
 
 python train_ce.py --s1-range 0.6,1.0 --format ditto --seed 7 --n-pos 1500000 --n-neg 1500000 --hard-k 12 \

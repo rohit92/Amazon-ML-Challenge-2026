@@ -122,7 +122,7 @@ France has no labels, so its ensemble weight was chosen on the public leaderboar
 
 Notes:
 - Seeds are fixed, but GPU training (cross-encoders) can differ slightly across GPUs and driver versions.
-- Without the `B_TEST` variable, `run_frw.sh` reads `<project>/teammate_files/last_files/v6_test_final.tsv.gz`.
+- Without the `B_TEST` variable, `run_frw.sh` reads `<project>/pipeline_b_exports/last_files/v6_test_final.tsv.gz`.
 
 **Candidate set.** Blocking gives ~59 candidates per S1. The stage-1 LightGBM prunes them (`prune.py`: per S1, the top 8 with p ≥ 0.001, plus any p ≥ 0.01). The cross-encoders, stage 2 and the ensemble score only that selection plus pipeline B's candidates, **25.1 per S1** in `candidate_pairs.tsv`.
 

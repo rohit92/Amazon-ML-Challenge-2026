@@ -8,7 +8,7 @@ ROOT="$(cd ../../.. && pwd)"
 export ER_WORK_DIR="$ROOT/cache_v8" ER_REL_FAMILY=1 ER_CE_SUFFIXES=",_v2" ER_S2_SUPPORT=1
 export ER_OVERRIDE_PROBS=test_probs_stage2_fr2.npy
 LOG="$ROOT/logs"
-THEIRS="${1:-$ROOT/teammate_files/v4_test_final.tsv.gz}"
+THEIRS="${1:-$ROOT/pipeline_b_exports/v4_test_final.tsv.gz}"
 if [ -f "$ROOT/.venv/bin/activate" ]; then source "$ROOT/.venv/bin/activate"; fi
 
 python train_ce.py --init ce_model --pseudo pseudo_fr.parquet --n-pos 150000 --n-neg 150000 --lr 2e-5 \
