@@ -414,7 +414,7 @@ Oracle fixes on held-out US/India S1 (remaining loss 0.0106):
     └── images/
 ```
 
-The [v1.0 release](https://github.com/rohit92/Amazon-ML-Challenge-2026/releases/tag/v1.0) holds the exact submitted package, including the output files `matching_results.tsv` and `candidate_pairs.tsv`.
+The [v1.0 release](https://github.com/rohit92/Amazon-ML-Challenge-2026/releases/tag/v1.0) holds the submission package: the code plus the submitted output files `matching_results.tsv` and `candidate_pairs.tsv`.
 
 ---
 
