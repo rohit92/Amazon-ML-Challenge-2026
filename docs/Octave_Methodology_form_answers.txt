@@ -1,0 +1,53 @@
+Team Octave (Rohit Raj - IIIT Allahabad)
+Amazon ML Challenge 2026 - Business Entity Resolution
+Final leaderboard macro F0.5: 0.987026 | Candidate set: 25.1 pairs per S1
+
+==================================================
+1. METHODOLOGY USED
+==================================================
+We built two independent pipelines (A and B) and averaged their probabilities. Each pipeline: name/address normalization -> high-recall blocking inside each country -> stage-1 LightGBM pair model -> fine-tuned multilingual cross-encoders -> stage-2 LightGBM over each S1's whole candidate list and each record's competing S1s. The ensemble (w = 0.6 for US/India) is followed by exclusive assignment (each S2/S3 record goes to at most one S1) and a threshold + t_min decision rule tuned for macro F0.5 on 14,979 S1 held out in both pipelines.
+
+Key EDA findings that drove the design:
+- Each S2/S3 record has at most one owner; links never cross countries; an S1 has 3.46 links on average.
+- The test set has ~40% look-alike distractors vs 26% in train (5.8 vs 4.7 records per S1). Distractors are an S1 name + marker word (Holdings, Group, ...) on the same street with a shifted house number, or one swapped business word. We trained and tuned with distractor-weighted false positives (weight 1.9 = test/train distractor odds).
+- Address-less, acronym and invented-brand records are 96-99% true copies.
+- France appears only in test, with no labels: we adapted with label-free self-training (agreement pseudo-labels + S1-S1 look-alike pairs as certain negatives), co-training, and a precision-gated address rule for name-less records.
+All splits are by S1 entity; a label-free uncertainty proxy (sum of p(1-p) per S1) was used to rank runs before submitting.
+Leaderboard progression: 0.954 -> 0.975 (cross-encoder) -> 0.9838 (two-pipeline ensemble) -> 0.9854 (France self-training) -> 0.9860 (co-training) -> 0.98696 (stronger pipeline B) -> 0.987026 (France ensemble weight).
+
+==================================================
+2. CANDIDATE GENERATION / BLOCKING STRATEGY
+==================================================
+Normalization (pipeline A): a transliteration dictionary for Indic-script words learned from the training links (1,347 words, 94.7% test coverage), ASCII folding, digit-for-letter repair, removal of legal forms (Inc, LLC, Pvt, Ltd, SARL, SAS, ...), canonical address words and state names, and a phonetic consonant skeleton per word. Pipeline B normalizes "name | address" similarly and maps French department names to S1's region names with a small hand-written list.
+
+Pipeline A: hashed TF-IDF retrieval inside each country with a sparse top-K product, in three passes: address words + bigrams (S1 -> S2/S3, top 20); name words + skeletons + char 4-grams + address (S1 -> S2/S3, top 30); and the reverse pass (S2/S3 -> S1, top 4). About 57 candidates per S1 with 98.5% pair recall on held-out train; the transliteration dictionary lifted Indic-name recall from 88% to 97.5%.
+
+Pipeline B: a fine-tuned MiniLM-L6 bi-encoder on "name | address" with exact GPU kNN per country (top 8 S2 + top 8 S3 per S1, top 3 S1 per record): 24.6 candidates per S1, 99.5% pair recall.
+
+Stage-1 pruning: a cheap LightGBM scores all of A's candidates; only its top 8 per S1 with p >= 0.001, plus any pair with p >= 0.01, go to the expensive models (99.9% of true links kept). Final candidate set (A's selection + B's candidates + pairs compared by the name-less rule): 25.1 pairs per S1 (43.5M on test), down from 75.4 in the raw union; union recall ~99.7%.
+
+==================================================
+3. MODEL ARCHITECTURE AND FEATURE ENGINEERING
+==================================================
+Stage 1 - LightGBM, ~70 features: name similarities (rapidfuzz ratios, Jaro-Winkler, Levenshtein, skeleton similarity, TF-IDF cosines); address similarities (token ratios, word and number overlap, ZIP/PIN agreement, house-number numeric distance and a "neighbour" flag for differences 1-20); a learned word-swap log-likelihood ratio for words extra in / missing from the S2/S3 name ("+Holdings" = look-alike, "+Center" = noise); family counts (records sharing core name + house number); rank and gap in the S1's list and among S1s competing for the record. Distractor importance weight 1.9.
+
+Cross-encoders: Pipeline A - two fine-tuned intfloat/multilingual-e5-small models (3M pairs; 6M pairs with 12 hard negatives each, held-out log-loss 0.020) reading both raw "name | address" records. Pipeline B - MiniLM-L12 and BAAI/bge-reranker-base (fine-tuned on 11.75M pairs, including French pseudo-labels and synthetic look-alikes).
+
+Stage 2 - LightGBM on held-out S1 parts: stage-1 and cross-encoder probabilities with S1-list context (rank, best, second best, sum); support features comparing a candidate with the S1's other confident candidates (true copies agree, look-alikes stand apart); record-side features (how clearly the S1 beats the record's next competing S1). Pipeline B adds cluster features.
+
+Ensemble and decision: p = w*pA + (1-w)*pB (w = 0.6 US/India, 0.65 France), exclusive assignment, threshold + t_min rule and expected-F0.5 maximization tuned on commonly held-out S1.
+
+France: 2 rounds of self-training, co-training (B sure, A unsure), and a name-less record rule (same house number + clearly best address cosine; 98.5% precision on train; applied only where estimated precision >= 0.9, adding 10,549 French links).
+
+Models: LightGBM (MIT), multilingual-e5-small (MIT, 118M), MiniLM-L6/L12 (Apache-2.0), bge-reranker-base (MIT, 278M). All offline and far below 8B parameters.
+
+==================================================
+4. ANY OTHER RELEVANT INFORMATION
+==================================================
+Error analysis (held-out US/India, remaining loss 0.0106): true links below threshold 68%, links to another S1's record 15%, blocking misses 9%, distractor links 7%, exclusivity 3%. Most remaining misses are address-less records whose name belongs to several S1 businesses, which is genuinely ambiguous.
+
+Tried without gain: LightGBM stacking of the two pipelines, a Qwen3-0.6B pair reranker (lacks candidate-list context), a France-only probability shift and more weight on pipeline B in France (extra French links cost precision).
+
+Compliance: only MIT/Apache-2.0 models (<= 8B), run offline; no external data, APIs or geocoding; normalization lists are small hand-written general knowledge (legal forms, address abbreviations, state names, 12 former -> current Indian city names, 20 French department -> region names; no postal or gazetteer tables); unlabeled test inputs were used only for pseudo-labels and structural statistics.
+
+Code for both pipelines, README with exact commands, requirements.txt and the final output files are packaged and available on request. A 5-page methodology PDF is also available.

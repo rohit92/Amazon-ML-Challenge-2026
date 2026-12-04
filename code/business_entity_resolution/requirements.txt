@@ -1,0 +1,20 @@
+# Pipeline A — tested with Python 3.13.5 on Ubuntu (48 cores, 125 GB RAM, Quadro RTX 6000 24 GB)
+numpy==2.3.4
+pandas==2.3.3
+pyarrow==25.0.1
+scipy==1.16.3
+scikit-learn==1.8.0
+lightgbm==4.7.0
+rapidfuzz==3.14.6
+sparse_dot_topn==1.2.0
+Unidecode==1.4.0
+# cross-encoder stages (GPU). CUDA 12.8 build of torch:
+#   pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu128
+torch==2.10.0
+transformers==4.51.3
+tokenizers==0.21.0
+safetensors==0.6.2
+huggingface_hub==0.34.4
+accelerate==1.14.0
+# model weights (downloaded once into ~/.cache/huggingface/hub, then used offline):
+#   intfloat/multilingual-e5-small  (MIT license, 118M parameters)
